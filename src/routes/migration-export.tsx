@@ -90,7 +90,11 @@ function ExportCenter() {
         let total = 0;
         const chunks: Array<Record<string, unknown>> = [];
         do {
-          const raw = await exportTableChunk({ data: { adminToken, table, afterCursor } });
+          // Explicit annotation keeps the loop's narrowing (afterCursor ← res ←
+          // raw) out of the server-fn inference, which otherwise cycles.
+          const raw: { rowsJson: string; nextAfterCursor: string | null } = await exportTableChunk({
+            data: { adminToken, table, afterCursor },
+          });
           const res = {
             rows: JSON.parse(raw.rowsJson) as Array<Record<string, unknown>>,
             nextAfterCursor: raw.nextAfterCursor,

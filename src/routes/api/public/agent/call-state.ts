@@ -124,7 +124,6 @@ export const Route = createFileRoute("/api/public/agent/call-state")({
               device_id: caller.device.id,
               phone_number: lead.phone_number,
               call_direction: "outgoing",
-              duration_seconds: body.duration_seconds ?? 0,
               is_two_sided: false,
               sync_status: "uploaded",
               analysis_status: "pending",
@@ -133,6 +132,11 @@ export const Route = createFileRoute("/api/public/agent/call-state")({
               upload_status: "pending",
               ...patch,
               ...evidence,
+              // Precedence kept identical to the old spread order: call-history
+              // evidence wins, then the lifecycle patch, then the reported value.
+              // Written after the spreads so the default can never overwrite them.
+              duration_seconds:
+                evidence.duration_seconds ?? patch.duration_seconds ?? body.duration_seconds ?? 0,
             })
             .select("id")
             .single();
