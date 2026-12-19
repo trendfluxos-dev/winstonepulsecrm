@@ -1,0 +1,453 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import type { CustomerThread } from "@/lib/support-shared";
+
+/**
+ * Customer-facing support endpoints. No account is required: a conversation is
+ * addressed by an unguessable token that the browser keeps. Every handler
+ * resolves the conversation from that token, so one customer can never read
+ * another customer's thread.
+ */
+
+const tokenInput = z.object({ token: z.string().min(10) });
+
+async function buildThread(conversationId: string): Promise<CustomerThread> {
+  const { listMessages, ticketForConversation } = await import("@/lib/support.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const [{ data: conversation }, messages, ticket, { data: csat }] = await Promise.all([
+    supabaseAdmin
+      .from("support_conversations")
+      .select("id, subject, status, escalated_at, ai_handled, created_at")
+      .eq("id", conversationId)
+      .single(),
+    listMessages(conversationId),
+    ticketForConversation(conversationId),
+    supabaseAdmin
+      .from("support_csat")
+      .select("rating")
+      .eq("conversation_id", conversationId)
+      .maybeSingle(),
+  ]);
+
+  return {
+    conversation: conversation as CustomerThread["conversation"],
+    messages,
+    ticket: ticket
+      ? {
+          ref: ticket.ref,
+          status: ticket.status as CustomerThread["ticket"] extends null
+            ? never
+            : "open" | "pending" | "resolved" | "closed",
+          priority: ticket.priority as "low" | "normal" | "high" | "urgent",
+        }
+      : null,
+    csat: csat ? { rating: csat.rating } : null,
+  };
+}
+
+/** Runs the grounded AI reply for the newest customer message. */
+async function runAiTurn(conversationId: string, customerName: string | null) {
+  const { getSupportSettings, listMessages, appendMessage, escalateConversation } = await import(
+    "@/lib/support.server"
+  );
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const settings = await getSupportSettings();
+  const { data: conversation } = await supabaseAdmin
+    .from("support_conversations")
+    .select("id, ai_handled")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (!conversation?.ai_handled) return;
+
+  const history = await listMessages(conversationId);
+  const last = [...history].reverse().find((message) => message.author_kind === "customer");
+  if (!last) return;
+
+  if (!settings.ai_enabled) {
+    await escalateConversation({
+      conversationId,
+      reason: "AI assistant is switched off — routed to the support team",
+    });
+    return;
+  }
+
+  try {
+    const { answerCustomerMessage } = await import("@/lib/support-ai.server");
+    const result = await answerCustomerMessage({
+      question: last.body,
+      history,
+      customerName,
+    });
+
+    await appendMessage({
+      conversationId,
+      authorKind: "ai",
+      authorLabel: settings.ai_persona,
+      body: result.answer,
+      aiModel: result.model,
+      aiConfidence: result.confidence,
+      aiCitations: result.citations,
+      aiNeedsHuman: result.needs_human,
+    });
+
+    await supabaseAdmin
+      .from("support_conversations")
+      .update({
+        category: result.category,
+        intent: result.intent,
+        sentiment: result.sentiment,
+        priority: result.priority,
+      })
+      .eq("id", conversationId);
+
+    if (result.needs_human) {
+      await escalateConversation({
+        conversationId,
+        reason:
+          result.citations.length === 0
+            ? "AI could not verify an answer from the knowledge base"
+            : `AI confidence ${(result.confidence * 100).toFixed(0)}% below threshold`,
+        title: last.body.slice(0, 120),
+        description: last.body,
+        category: result.category,
+        priority: result.priority,
+      });
+    }
+  } catch (error) {
+    console.error("[support-ai] answer failed", error);
+    await appendMessage({
+      conversationId,
+      authorKind: "system",
+      body: "The AI assistant is unavailable right now, so a member of the support team will take over this conversation.",
+    });
+    await escalateConversation({
+      conversationId,
+      reason: `AI unavailable: ${error instanceof Error ? error.message : "unknown error"}`,
+    });
+  }
+}
+
+export const startSupportConversation = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        name: z.string().trim().max(120).optional(),
+        email: z.string().trim().email().max(180).optional().or(z.literal("")),
+        message: z.string().trim().min(2).max(4000),
+        attachments: z
+          .array(z.object({ name: z.string(), size: z.number(), type: z.string(), path: z.string() }))
+          .max(5)
+          .optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { ensureCustomer, createConversation, appendMessage, getSupportSettings } = await import(
+      "@/lib/support.server"
+    );
+    const settings = await getSupportSettings();
+    const customer = await ensureCustomer({ email: data.email || null, name: data.name || null });
+    const conversation = await createConversation({
+      customerId: customer.id,
+      subject: data.message.slice(0, 120),
+      slaFirstResponseMinutes: settings.sla_first_response_minutes,
+    });
+
+    await appendMessage({
+      conversationId: conversation.id,
+      authorKind: "customer",
+      authorLabel: customer.name ?? "Customer",
+      body: data.message,
+      attachments: data.attachments ?? [],
+    });
+
+    await replyWithinBudget(
+      conversation.id,
+      customer.name,
+      null,
+      data.message.slice(0, 120),
+      data.message,
+    );
+    return { token: conversation.access_token, thread: await buildThread(conversation.id) };
+  });
+
+export const getSupportThread = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .handler(async ({ data }) => {
+    const { conversationByToken } = await import("@/lib/support.server");
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("support_conversations")
+      .update({ unread_for_customer: false })
+      .eq("id", conversation.id);
+    return buildThread(conversation.id);
+  });
+
+export const sendSupportMessage = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    tokenInput
+      .extend({
+        body: z.string().trim().min(1).max(4000),
+        attachments: z
+          .array(z.object({ name: z.string(), size: z.number(), type: z.string(), path: z.string() }))
+          .max(5)
+          .optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { conversationByToken, appendMessage } = await import("@/lib/support.server");
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+    if ((data.attachments ?? []).some((file) => !file.path.includes(`/${conversation.id}/`))) {
+      throw new Error("Attachments must be uploaded to this conversation");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: customer } = await supabaseAdmin
+      .from("support_customers")
+      .select("name")
+      .eq("id", conversation.customer_id)
+      .maybeSingle();
+
+    await appendMessage({
+      conversationId: conversation.id,
+      authorKind: "customer",
+      authorLabel: customer?.name ?? "Customer",
+      body: data.body,
+      attachments: data.attachments ?? [],
+    });
+
+    await replyWithinBudget(
+      conversation.id,
+      customer?.name ?? null,
+      conversation.escalated_at,
+      (conversation.subject ?? data.body).slice(0, 120),
+      data.body,
+    );
+    return buildThread(conversation.id);
+  });
+
+async function callerIsSignedIn(): Promise<boolean> {
+  const { getRequest } = await import("@tanstack/react-start/server");
+  const { callerIsActiveStaff } = await import("@/lib/support-ai-budget");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const auth = getRequest()?.headers?.get("authorization") ?? "";
+  return callerIsActiveStaff(auth, supabaseAdmin as never);
+}
+
+/**
+ * Guests get a few AI replies per conversation under a shared daily cap;
+ * past either limit the message goes to the human team, never silently dropped.
+ */
+async function replyWithinBudget(
+  conversationId: string,
+  customerName: string | null,
+  escalatedAt: string | null,
+  title: string,
+  body: string,
+) {
+  const { decideGuestAiReply } = await import("@/lib/support-ai-budget");
+  const signedIn = await callerIsSignedIn();
+  let decision = decideGuestAiReply({ signedIn, conversationAiReplies: 0, guestAiRepliesLast24h: 0 });
+  if (!signedIn) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const [conv, day] = await Promise.all([
+      supabaseAdmin
+        .from("support_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("conversation_id", conversationId)
+        .eq("author_kind", "ai"),
+      supabaseAdmin
+        .from("support_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("author_kind", "ai")
+        .gte("created_at", since),
+    ]);
+    // Fail closed: if usage cannot be counted, hand over to people.
+    decision =
+      conv.error || day.error || conv.count == null || day.count == null
+        ? { allow: false, reason: "daily_limit" }
+        : decideGuestAiReply({
+            signedIn,
+            conversationAiReplies: conv.count,
+            guestAiRepliesLast24h: day.count,
+          });
+  }
+  if (decision.allow) {
+    await runAiTurn(conversationId, customerName);
+    return;
+  }
+  if (!escalatedAt) {
+    const { escalateConversation } = await import("@/lib/support.server");
+    await escalateConversation({
+      conversationId,
+      reason:
+        decision.reason === "conversation_limit"
+          ? "Guest reached the AI reply limit for this conversation"
+          : "Daily guest AI reply limit reached",
+      title,
+      description: body,
+      createdByKind: "customer",
+    });
+  }
+}
+
+export const requestHumanSupport = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => tokenInput.parse(input))
+  .handler(async ({ data }) => {
+    const { conversationByToken, escalateConversation, listMessages } = await import(
+      "@/lib/support.server"
+    );
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+    const history = await listMessages(conversation.id);
+    const first = history.find((message) => message.author_kind === "customer");
+    await escalateConversation({
+      conversationId: conversation.id,
+      reason: "Customer asked to speak with a person",
+      title: (conversation.subject ?? first?.body ?? "Support request").slice(0, 120),
+      description: first?.body ?? null,
+      createdByKind: "customer",
+    });
+    return buildThread(conversation.id);
+  });
+
+export const submitSupportCsat = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    tokenInput
+      .extend({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(600).optional() })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { conversationByToken } = await import("@/lib/support.server");
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("support_csat").upsert(
+      {
+        conversation_id: conversation.id,
+        rating: data.rating,
+        comment: data.comment ?? null,
+      },
+      { onConflict: "conversation_id" },
+    );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Signed download links for attachments on a thread the token owns. */
+export const getSupportAttachmentUrl = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    tokenInput.extend({ path: z.string().min(3).max(400) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { conversationByToken } = await import("@/lib/support.server");
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Only mint a link when this exact file belongs to a message in this conversation.
+    const { data: match } = await supabaseAdmin
+      .from("support_messages")
+      .select("id")
+      .eq("conversation_id", conversation.id)
+      .contains("attachments", [{ path: data.path }])
+      .limit(1)
+      .maybeSingle();
+    if (!match) throw new Error("This file is not part of your conversation");
+
+    const { data: signed, error } = await supabaseAdmin.storage
+      .from("support-attachments")
+      .createSignedUrl(data.path, 300);
+    if (error) throw new Error(error.message);
+    return { url: signed.signedUrl };
+  });
+
+/** Uploads one attachment (base64) into the private support bucket. */
+const ALLOWED_ATTACHMENT_TYPES: Record<string, (b: Buffer) => boolean> = {
+  "image/png": (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/gif": (b) => b.subarray(0, 4).toString("latin1") === "GIF8",
+  "image/webp": (b) => b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP",
+  "application/pdf": (b) => b.subarray(0, 5).toString("latin1") === "%PDF-",
+  "text/plain": (b) => !b.subarray(0, 4096).includes(0),
+};
+
+export const uploadSupportAttachment = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    tokenInput
+      .extend({
+        name: z.string().trim().min(1).max(180),
+        type: z.string().trim().max(120),
+        base64: z.string().min(4).max(9_000_000),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { conversationByToken } = await import("@/lib/support.server");
+    const conversation = await conversationByToken(data.token);
+    if (!conversation) throw new Error("This conversation link is no longer valid");
+
+    const bytes = Buffer.from(data.base64, "base64");
+    if (bytes.byteLength > 5 * 1024 * 1024) throw new Error("Files must be 5 MB or smaller");
+    const type = data.type.toLowerCase();
+    const check = ALLOWED_ATTACHMENT_TYPES[type];
+    if (!check || !check(bytes)) {
+      throw new Error("Only PNG, JPEG, GIF, WebP, PDF or plain-text files can be attached");
+    }
+    const safe = data.name.replace(/[^\w.\-]+/g, "_").slice(-120);
+    const path = `${new Date().toISOString().slice(0, 10)}/${conversation.id}/${crypto.randomUUID()}-${safe}`;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.storage
+      .from("support-attachments")
+      .upload(path, bytes, { contentType: type, upsert: false });
+    if (error) throw new Error(error.message);
+    return { path, name: data.name, size: bytes.byteLength, type: data.type };
+  });
+
+/** Public knowledge base reads for the customer-facing help centre. */
+export const listPublishedArticles = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [{ data: articles }, { data: categories }] = await Promise.all([
+    supabaseAdmin
+      .from("support_articles")
+      .select("id, slug, title, summary, tags, category_id, updated_at")
+      .eq("status", "published")
+      .order("updated_at", { ascending: false }),
+    supabaseAdmin
+      .from("support_article_categories")
+      .select("id, slug, name, description, sort_order")
+      .order("sort_order"),
+  ]);
+  const used = new Set((articles ?? []).map((a) => a.category_id).filter(Boolean));
+  return {
+    articles: articles ?? [],
+    categories: (categories ?? []).filter((c) => used.has(c.id)),
+  };
+});
+
+export const getPublishedArticle = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: article } = await supabaseAdmin
+      .from("support_articles")
+      .select("id, slug, title, summary, body_markdown, tags, updated_at, category_id, view_count")
+      .eq("slug", data.slug)
+      .eq("status", "published")
+      .maybeSingle();
+    if (!article) return null;
+    await supabaseAdmin
+      .from("support_articles")
+      .update({ view_count: article.view_count + 1 })
+      .eq("id", article.id);
+    return article;
+  });

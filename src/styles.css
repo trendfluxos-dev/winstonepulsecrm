@@ -1,0 +1,654 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/caveat-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/caveat-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/caveat-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-400-bengali.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-500-bengali.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-600-bengali.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-700-bengali.woff2') format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: 'Hind Siliguri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/hind-siliguri-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-live: var(--live);
+  --color-live-foreground: var(--live-foreground);
+  --color-idle: var(--idle);
+  --color-idle-foreground: var(--idle-foreground);
+  --color-offline: var(--offline);
+  --color-offline-foreground: var(--offline-foreground);
+  --color-verified: var(--verified);
+  --color-verified-foreground: var(--verified-foreground);
+  --color-critical: var(--critical);
+  --color-whatsapp: var(--whatsapp);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-exec-navy: var(--exec-navy);
+  --color-exec-blue: var(--exec-blue);
+  --color-exec-emerald: var(--exec-emerald);
+  --color-exec-amber: var(--exec-amber);
+  --color-exec-red: var(--exec-red);
+  --color-exec-gold: var(--exec-gold);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-charcoal: var(--charcoal);
+  --color-plate-ink: var(--plate-ink);
+  --color-button-foreground: var(--button-foreground);
+  --color-button-hover: var(--button-hover);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-ink: var(--gold-ink);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+  --font-display: "Inter", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-soft: var(--shadow-soft);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-glow-ring: glow-ring 1.6s ease-in-out infinite;
+  --animate-rise: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes glow-ring {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 0 color-mix(in oklab, var(--live) 55%, transparent),
+        0 0 0 3px color-mix(in oklab, var(--live) 25%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 0 6px color-mix(in oklab, var(--live) 0%, transparent),
+        0 0 18px 4px color-mix(in oklab, var(--live) 35%, transparent);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* One palette for all routes, legacy workspace wrappers and body portals.
+   oklch(from …) preserves the exact requested sRGB colours. Wrappers inherit
+   rather than redefining tokens, including when an old dark preference exists. */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(from #F5F2EA l c h);
+  --foreground: oklch(from #171717 l c h);
+  --card: oklch(from #FFFFFF l c h);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --gold: oklch(from #C6A15B l c h);
+  --gold-hover: oklch(from #AD8744 l c h);
+  --gold-strong: var(--gold-hover);
+  --gold-ink: oklch(0.46 0.08 80);
+  --silver: oklch(0.68 0.01 260);
+  --bronze: oklch(0.58 0.09 55);
+  --charcoal: var(--foreground);
+  --plate-ink: oklch(0 0 0);
+  --button-foreground: var(--card);
+  --button-hover: oklch(0.27 0 0);
+  --primary: var(--gold);
+  --primary-foreground: var(--foreground);
+  --secondary: var(--background);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--background);
+  --muted-foreground: oklch(from #77736C l c h);
+  --accent: color-mix(in oklab, var(--gold) 14%, var(--card));
+  --accent-foreground: var(--foreground);
+  --border: oklch(from #DED8CC l c h);
+  --input: var(--border);
+  --ring: var(--gold);
+  --sidebar: var(--card);
+  --surface: var(--card);
+  --surface-2: var(--background);
+  --ink: var(--charcoal);
+  --ink-foreground: var(--card);
+  --ink-muted: oklch(0.8 0.008 85);
+  --live: oklch(0.53 0.14 150);
+  --live-foreground: var(--card);
+  --success: var(--live);
+  --verified: var(--success);
+  --verified-foreground: var(--card);
+  --whatsapp: var(--success);
+  --idle: oklch(0.54 0.1 75);
+  --idle-foreground: var(--card);
+  --warning: oklch(0.56 0.12 70);
+  --warning-foreground: var(--card);
+  --info: oklch(0.5 0.08 250);
+  --offline: var(--muted-foreground);
+  --offline-foreground: var(--card);
+  --destructive: oklch(0.53 0.2 25);
+  --destructive-foreground: var(--card);
+  --critical: var(--destructive);
+  --danger: var(--destructive);
+  --chart-1: var(--gold);
+  --chart-2: var(--info);
+  --chart-3: var(--success);
+  --chart-4: var(--muted-foreground);
+  --chart-5: var(--destructive);
+  --exec-navy: var(--charcoal);
+  --exec-blue: var(--info);
+  --exec-emerald: var(--success);
+  --exec-amber: var(--warning);
+  --exec-red: var(--destructive);
+  --exec-gold: var(--gold);
+  --shadow-card: 0 1px 2px oklch(0.2 0 0 / 4%);
+  --shadow-card-hover: var(--shadow-card);
+  --shadow-glass: none;
+  --shadow-soft: 0 12px 32px -18px oklch(0.2 0 0 / 16%), 0 2px 8px -4px oklch(0.2 0 0 / 8%);
+  --enter: var(--charcoal);
+  --enter-hover: var(--button-hover);
+  --enter-foreground: var(--card);
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01", "tnum";
+    /* Phones and iPhones: never a sideways scrollbar, and momentum scrolling
+       that respects the notch / home-bar safe areas. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100vw;
+    overscroll-behavior-y: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Consistent controls on every page and screen. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    text-size-adjust: 100%;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+  }
+  /* Touch screens (phones, iPhone, tablets): 16px fields stop iOS zoom-on-focus,
+     and form controls get a comfortable 40px tap height. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+      min-height: 40px;
+    }
+    button,
+    [role="button"],
+    a {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+  }
+  /* Notch / Dynamic Island / home-bar safe areas on iPhone and Android. */
+  header.sticky,
+  header[class*="sticky"] {
+    padding-left: max(env(safe-area-inset-left), 0px);
+    padding-right: max(env(safe-area-inset-right), 0px);
+  }
+
+  /* Wide data tables scroll inside their own box instead of pushing the page. */
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+
+  /* One visible gold focus ring everywhere, so keyboard users never lose the
+     cursor on the dark surfaces. */
+  :where(a, button, [role="button"], input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* Sign-in workspace: a bolder, unmistakable keyboard focus ring */
+  .signin-focus :where(a, button):focus-visible {
+    outline: 3px solid var(--ring) !important;
+    outline-offset: 3px !important;
+  }
+}
+
+/* Faint dot grid on the cream foundation */
+@utility grid-noise {
+  background-image: none;
+}
+
+@utility tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Glassmorphism for nav, drawers and modal headers */
+@utility brand-nameplate {
+  background-color: var(--plate-ink);
+  border: 1px solid var(--gold);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--gold) 25%, transparent), var(--shadow-soft);
+}
+
+@utility glass {
+  background-color: var(--card);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Thin glass edge: 1px translucent gradient hairline that follows the card radius */
+@utility glass-hairline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklab, white 92%, transparent) 0%,
+      color-mix(in oklab, var(--border) 88%, transparent) 46%,
+      color-mix(in oklab, white 74%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Metric / content card */
+@utility card-elevated {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow 300ms ease,
+    transform 300ms ease,
+    border-color 300ms ease;
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Shimmering skeleton */
+@utility skeleton {
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* Green pulsing glow ring for on-call avatars */
+@utility glow-live {
+  animation: var(--animate-glow-ring);
+}
+
+/* Zebra + hover rows for tables and queues */
+@utility zebra {
+  & > tr:nth-child(even) {
+    background-color: color-mix(in oklab, var(--surface-2) 55%, transparent);
+  }
+  & > tr:hover {
+    background-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  }
+}
+
+/* Icon button that expands on hover to reveal label */
+@utility expand-btn {
+  & > .expand-label {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 300ms ease,
+      opacity 200ms ease,
+      margin 300ms ease;
+  }
+  &:hover > .expand-label,
+  &:focus-visible > .expand-label {
+    max-width: 8rem;
+    opacity: 1;
+    margin-left: 0.375rem;
+  }
+}
+
+/* Phone comfort: no accidental pinch/tap zoom, and taps land where agents aim.
+   16px form text is what stops mobile browsers auto-zooming on focus. */
+@media (max-width: 640px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font-size: 16px;
+  }
+  input,
+  textarea,
+  select {
+    min-height: 44px;
+  }
+}
+
+/* Retained wrapper names are compatibility hooks, not separate themes. */
+:where(.theme-light, .hq-luxe, .theme-exec) {
+  background-color: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+}
+
+/* Highlighted notice: luminous hairline + accent bar so alerts read at a glance. */
+.notice-highlight {
+  position: relative;
+  overflow: hidden;
+  border-width: 1px;
+  background-image: none;
+  box-shadow: none;
+  animation: notice-in 0.5s ease-out both;
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.notice-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+/* KPI tiles: one accent colour per tile (blue / green / amber / coral) like a bento dashboard. */
+.kpi-info { --kpi: var(--chart-2); }
+.kpi-ok { --kpi: var(--success); }
+.kpi-warn { --kpi: var(--warning); }
+.kpi-bad { --kpi: var(--destructive); }
+.kpi-neutral { --kpi: var(--muted-foreground); }
+.kpi-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  padding: 0.6rem 0.7rem 0.55rem;
+  background: var(--card);
+  border: 1px solid color-mix(in oklab, var(--kpi) 22%, transparent);
+}
+.kpi-tile::before, .kpi-accent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--kpi);
+}
+.kpi-accent { border-color: color-mix(in oklab, var(--kpi) 25%, var(--border)); }
+.kpi-glow { background: color-mix(in oklab, var(--kpi) 22%, transparent); }
+.kpi-icon {
+  color: var(--kpi);
+  background: color-mix(in oklab, var(--kpi) 15%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--kpi) 30%, transparent);
+}
+.kpi-line { color: color-mix(in oklab, var(--kpi) 70%, transparent); }
+.section-shell { box-shadow: var(--shadow-card); }
+
+/* Glass panel: frosted surface with a soft top highlight. */
+.glass-panel {
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+
+/* Accessible accent text: gold is decorative, darker gold is used for text. */
+.text-primary, .text-gold, .text-gold-strong { color: var(--gold-ink); }
+:is(svg.text-primary, svg.text-gold, svg.text-gold-strong),
+:is(.text-primary, .text-gold, .text-gold-strong) > svg { color: var(--gold); }
+.btn-enter { background-color: var(--enter); color: var(--enter-foreground); border-color: transparent; }
+.btn-enter:hover, .group:hover .btn-enter { background-color: var(--enter-hover); color: var(--enter-foreground); }
+
+/* Decorative effects removed without changing operational chart fills or
+   loading/animation lifecycles. Applies to existing Tailwind gradient wrappers. */
+[class*="bg-gradient-"], [class*="bg-linear-"] { background-image: none; }
+[class*="shadow-xl"], [class*="shadow-2xl"], [class*="shadow-lg"] { box-shadow: var(--shadow-card); }
+[class*="tracking-"] { letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  html { scroll-behavior: auto !important; }
+}
+
+/* Bengali UI uses Hind Siliguri (matches the FinOS reference). */
+html[lang="bn"] body,
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3 {
+  font-family: "Hind Siliguri", var(--font-sans);
+}
+:lang(bn) {
+  font-family: "Hind Siliguri", var(--font-sans);
+}
+
+.font-hand { font-family: "Caveat", var(--font-display); }

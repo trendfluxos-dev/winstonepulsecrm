@@ -1,0 +1,1021 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789214444329,
+      "tag": "0000_create_lead_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789217186145,
+      "tag": "0001_production_hardening_devices_reports_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789221072841,
+      "tag": "0002_whatsapp_message_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789221430849,
+      "tag": "0003_lead_intake_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789222921038,
+      "tag": "0004_create_audit_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789224936775,
+      "tag": "0005_stt_provider_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789225932636,
+      "tag": "0006_call_ai_intent_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789226227747,
+      "tag": "0007_stt_status_request_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1789227251644,
+      "tag": "0008_profiles_insert_no_self_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1789228066911,
+      "tag": "0009_call_report_summary_required",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1789228426092,
+      "tag": "0010_realtime_call_reports_follow_ups",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1789230100765,
+      "tag": "0011_call_intelligence_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1789236420007,
+      "tag": "0012_create_shift_summaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1789236857471,
+      "tag": "0013_enable_cron_net",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1789237343960,
+      "tag": "0014_restrict_pin_hash_column",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1789246008640,
+      "tag": "0015_comms_consent_dnc_webhook_deliveries",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1789246632197,
+      "tag": "0016_ai_voice_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1789248786034,
+      "tag": "0017_device_recording_capability_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1789249321959,
+      "tag": "0018_realtime_shift_sheet_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1789249756324,
+      "tag": "0019_realtime_call_recordings",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1789250398716,
+      "tag": "0020_agent_sim_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1789259306063,
+      "tag": "0021_restrict_pin_hash_to_service_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1789260371379,
+      "tag": "0022_lead_classification_and_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1789261217272,
+      "tag": "0023_lead_owner_column_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1789261480277,
+      "tag": "0024_drive_agent_folders",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1789262765414,
+      "tag": "0025_rls_completion_and_role_write_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1789263288901,
+      "tag": "0026_recording_ai_classification_suggestion",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1789264103964,
+      "tag": "0027_drive_backup_verified_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1789270750612,
+      "tag": "0028_ai_usage_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1789272291779,
+      "tag": "0029_support_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1789275566001,
+      "tag": "0030_schedule_call_analysis_sweep",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1789281592944,
+      "tag": "0031_follow_up_optional_in_call_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1789282278612,
+      "tag": "0032_fix_lead_ownership_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1789307304974,
+      "tag": "0033_lead_work_date_and_year_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1789308740280,
+      "tag": "0034_tighten_credential_and_support_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1789308784612,
+      "tag": "0035_revoke_table_wide_select_on_support_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1789369649511,
+      "tag": "0036_fix_call_audio_ownership_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1789453424869,
+      "tag": "0037_fix_profiles_replica_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1789472870242,
+      "tag": "0038_restrict_dnc_reads_and_pin_hash_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1789568165635,
+      "tag": "0039_protect_lead_phone_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1789570669174,
+      "tag": "0040_restrict_lead_phone_keys_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1789571612520,
+      "tag": "0041_team_support_and_extra_leads",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1789582146409,
+      "tag": "0042_distribution_runs_push_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1789585624468,
+      "tag": "0043_service_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1789607099314,
+      "tag": "0044_pin_vault_and_rotation_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1789614554708,
+      "tag": "0045_speed_up_lead_eligibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1789836017264,
+      "tag": "0046_allow_duplicate_skipped_work_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1790050107973,
+      "tag": "0047_create_sheet_sync_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1790050437185,
+      "tag": "0048_create_version_data_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1790494861115,
+      "tag": "0049_faster_filter_eligible_lead_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1790549317656,
+      "tag": "0050_smart_report_fields_and_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1790553427334,
+      "tag": "0051_agent_accountability_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1790554020389,
+      "tag": "0052_logic_audit_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1790743428134,
+      "tag": "0053_call_report_v2_evaluation",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1790748303352,
+      "tag": "0054_create_agent_daily_briefing_acknowledgements",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1790749497621,
+      "tag": "0055_create_it_notice_board",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1790750480538,
+      "tag": "0056_allow_international_lead_phones",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1790767843685,
+      "tag": "0057_hide_name_honorifics",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1790769126892,
+      "tag": "0058_create_website_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1790769879758,
+      "tag": "0059_create_drive_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1790770994612,
+      "tag": "0060_follow_up_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1790771849419,
+      "tag": "0061_append_only_lead_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1790772281402,
+      "tag": "0062_staff_photo",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1790772826073,
+      "tag": "0063_canonical_close_reason_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1790773790731,
+      "tag": "0064_history_correlation_and_report_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1790777739517,
+      "tag": "0065_maintenance_lock_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1790782134518,
+      "tag": "0066_sales_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1790784430278,
+      "tag": "0067_perf_snapshot_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1790784737717,
+      "tag": "0068_market_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1790785751378,
+      "tag": "0069_site_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1790789850907,
+      "tag": "0070_0070_bookings_and_lead_area",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1790900874875,
+      "tag": "0071_snapshot_paging_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1790959430914,
+      "tag": "0072_restrict_releases_and_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1791007601977,
+      "tag": "0073_os_event_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1791182385205,
+      "tag": "0074_lead_personal_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1791216884186,
+      "tag": "0075_update_maintenance_fee_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1791217100810,
+      "tag": "0076_harden_subscription_webhook_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1791217465390,
+      "tag": "0077_service_bill_human_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1791218038738,
+      "tag": "0078_webhook_payload_replay_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1791218102785,
+      "tag": "0079_booking_os_transactional_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1791218179381,
+      "tag": "0080_harden_trigger_function_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1791230569270,
+      "tag": "0081_email_event_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1791317577854,
+      "tag": "0082_schedule_monthly_summary",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1791320084066,
+      "tag": "0083_lead_neglect_recall",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1791320263543,
+      "tag": "0084_schedule_lead_neglect",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1791343860552,
+      "tag": "0085_inventory_project_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1791356493327,
+      "tag": "0086_restrict_article_category_reads_to_support_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1791380705999,
+      "tag": "0087_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1791423024962,
+      "tag": "0088_booking_hq_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1791434186596,
+      "tag": "0089_runtime_error_monitoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1791658901928,
+      "tag": "0090_booking_os_trigger_on_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1791659714751,
+      "tag": "0091_booking_from_converted_report",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1791708684686,
+      "tag": "0092_call_report_ai_brief",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1791712068324,
+      "tag": "0093_knowledge_hub_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1791712759969,
+      "tag": "0094_project_catalog_sales",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1791713889823,
+      "tag": "0095_hub_official_source_and_visit_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1791715195709,
+      "tag": "0096_project_catalog_image_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1791732353448,
+      "tag": "0097_lock_down_project_images_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1791732824897,
+      "tag": "0098_project_photos_private_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1791739498740,
+      "tag": "0099_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1791742744402,
+      "tag": "0100_ai_summary_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1791744920013,
+      "tag": "0101_social_moderation",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1791768196496,
+      "tag": "0102_agent_daily_contributions",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1791769252131,
+      "tag": "0103_agent_contribution_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1791774293878,
+      "tag": "0104_record_audit_log_and_backups",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1791774339501,
+      "tag": "0105_backup_cron_token",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1791816824936,
+      "tag": "0106_billing_invoice_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1792338869565,
+      "tag": "0107_canonical_follow_up_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1792339111565,
+      "tag": "0108_follow_up_atomic_creation_and_retry",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1792340037935,
+      "tag": "0109_immutable_follow_up_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1792340310160,
+      "tag": "0110_enforce_current_assigned_lead_api_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1792340446723,
+      "tag": "0111_optimize_assigned_event_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1792340532821,
+      "tag": "0112_current_follow_up_work_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1792340986621,
+      "tag": "0113_executive_hq_account_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1792344418925,
+      "tag": "0114_pin_auth_attempt_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1792345489363,
+      "tag": "0115_pin_guard_count_verified_failures",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1792355691691,
+      "tag": "0116_project_photos_active_staff_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1792365152820,
+      "tag": "0117_call_report_duration_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1792365475718,
+      "tag": "0118_call_report_duration_verified",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1792758156797,
+      "tag": "0119_project_units",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1792758532829,
+      "tag": "0120_unit_inventory_backups",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1792760743126,
+      "tag": "0121_daily_lead_cap_and_architecture_charge",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1792861176726,
+      "tag": "0122_create_recorder_insights",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1792887078535,
+      "tag": "0123_messenger_durable_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1792887230023,
+      "tag": "0124_messenger_message_encryption",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1792889247420,
+      "tag": "0125_messenger_retention_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1792889378136,
+      "tag": "0126_meta_verification_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1792889750534,
+      "tag": "0127_messenger_sync_decisions_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1792892977162,
+      "tag": "0128_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1792895079710,
+      "tag": "0129_ai_lead_pipeline_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1792900256172,
+      "tag": "0130_filter_eligible_uses_phone_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1793096709003,
+      "tag": "0131_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1793239900695,
+      "tag": "0132_index_agent_lead_owner_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1793248429989,
+      "tag": "0133_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1793363331720,
+      "tag": "0134_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1793363839580,
+      "tag": "0135_db_performance_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1793388507147,
+      "tag": "0136_daily_cap_counts_either_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1793389045050,
+      "tag": "0137_atomic_report_finalize_and_outcome_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1793425510967,
+      "tag": "0138_unified_call_qualification_triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1793430664282,
+      "tag": "0139_allow_no_answer_work_states",
+      "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1793455136756,
+      "tag": "0140_agent_whatsapp_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1793456198593,
+      "tag": "0141_agent_whatsapp_hq_report_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1793456712300,
+      "tag": "0142_hq_whatsapp_daily_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1793529842270,
+      "tag": "0143_call_talk_time_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1793531898099,
+      "tag": "0144_call_log_reconciliation",
+      "breakpoints": true
+    }
+  ]
+}

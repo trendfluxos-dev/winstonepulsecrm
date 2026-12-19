@@ -1,0 +1,383 @@
+import { audioChecksum, assertAudioIdentity, audioStored } from "@/lib/call-reconciliation";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { logAiUsage } from "@/lib/ai-usage.server";
+
+const GATEWAY = "https://ai.gateway.lovable.dev/v1";
+
+function apiKey(): string {
+  const key = process.env["LOVABLE_API_KEY"];
+  if (!key) throw new Error("Missing LOVABLE_API_KEY");
+  return key;
+}
+
+export const AUDIO_BUCKET = "call-audio";
+
+/**
+ * Bangla-first transcription. Sarvam AI runs the speech-to-text when its key is
+ * configured; otherwise the built-in transcription model is used so calls never
+ * stall waiting on an external account.
+ */
+export async function transcribeCall(bytes: Uint8Array, filename: string) {
+  const ext = filename.split(".").pop() ?? "mp3";
+  const { transcribeWithAdapter } = await import("@/lib/stt-provider.server");
+  return transcribeWithAdapter(bytes, filename, mimeFor(ext));
+}
+
+/** Transcript-only helper kept for existing callers. */
+export async function transcribeAudio(bytes: Uint8Array, filename: string): Promise<string> {
+  const result = await transcribeCall(bytes, filename);
+  if (result.status === "failed") throw new Error(result.errorMessage ?? "Transcription failed");
+  return result.transcript;
+}
+
+export const AI_LEAD_CATEGORIES = [
+  "hot_lead",
+  "follow_up",
+  "interested",
+  "not_interested",
+  "callback",
+  "no_answer",
+  "wrong_number",
+  "closed_converted",
+] as const;
+
+export type CallAnalysis = {
+  summary_bullets: string[];
+  sentiment: "positive" | "neutral" | "negative" | "critical";
+  objections: string[];
+  deal_stage: string;
+  intent: string;
+  lead_category: (typeof AI_LEAD_CATEGORIES)[number];
+  next_action: string;
+  suggested_temperature: "hot" | "warm" | "cold";
+  suggested_grade: "A" | "B" | "C" | "D";
+  timestamped_transcript: string;
+};
+
+const ANALYSIS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "summary_bullets",
+    "sentiment",
+    "objections",
+    "deal_stage",
+    "intent",
+    "lead_category",
+    "next_action",
+    "suggested_temperature",
+    "suggested_grade",
+    "timestamped_transcript",
+  ],
+  properties: {
+    intent: {
+      type: "string",
+      description: "Customer's intent in one short Bangla sentence.",
+    },
+    lead_category: { type: "string", enum: [...AI_LEAD_CATEGORIES] },
+    next_action: {
+      type: "string",
+      description: "Recommended next step for the agent, one short Bangla sentence.",
+    },
+    summary_bullets: {
+      type: "array",
+      items: { type: "string" },
+      description: "Exactly three short bullets summarising the call.",
+    },
+    sentiment: { type: "string", enum: ["positive", "neutral", "negative", "critical"] },
+    suggested_temperature: {
+      type: "string",
+      enum: ["hot", "warm", "cold"],
+      description: "Suggested lead temperature based on buying intent in this call.",
+    },
+    suggested_grade: {
+      type: "string",
+      enum: ["A", "B", "C", "D"],
+      description: "Suggested lead grade: A best fit / highest value, D weakest.",
+    },
+    objections: { type: "array", items: { type: "string" } },
+    deal_stage: { type: "string" },
+    timestamped_transcript: {
+      type: "string",
+      description:
+        "The transcript rewritten as lines of the form [MM:SS] Agent: text or [MM:SS] Customer: text",
+    },
+  },
+} as const;
+
+/** Runs the sales-call analysis through the shared HQ-selected AI provider. */
+export async function analyzeTranscript(
+  transcript: string,
+  durationSeconds: number,
+): Promise<CallAnalysis> {
+  const { aiChatJson } = await import("@/lib/ai-model.server");
+  const parsed = await aiChatJson<CallAnalysis>({
+    system:
+      "You analyse tele-sales phone calls for a Bangladeshi B2B sales team. Calls are in Bangla. Write summary_bullets, objections, deal_stage, intent and next_action in Bangla, and keep the transcript in its original Bangla wording. lead_category must be the single best-fitting category id for the call outcome. Be concise and factual, never invent facts that are not in the transcript. Reply with ONE JSON object only, matching this JSON schema exactly (all fields required):\n" +
+      JSON.stringify(ANALYSIS_SCHEMA),
+    user: `Analyse this sales call (about ${durationSeconds} seconds long). Split the raw transcript into speaker lines with plausible [MM:SS] timestamps spread evenly across the call duration, labelling each line as Agent or Customer.\n\nRaw transcript:\n${transcript}`,
+  });
+  if (!parsed || !Array.isArray(parsed.summary_bullets) || parsed.summary_bullets.length === 0) {
+    throw new Error("The AI returned an incomplete call analysis — please retry");
+  }
+  if (!Array.isArray(parsed.objections)) parsed.objections = [];
+  return parsed;
+}
+
+/** Transcribes + analyses a stored recording and writes the intelligence back to the row. */
+export async function processRecording(recordingId: string): Promise<"done" | "empty"> {
+  const { data: recording, error } = await supabaseAdmin
+    .from("call_recordings")
+    .select("*")
+    .eq("id", recordingId)
+    .single();
+  if (error || !recording) throw new Error(error?.message ?? "Recording not found");
+  const audioPath = recording.storage_path ?? recording.audio_url;
+  if (!audioPath) throw new Error("Recording has no audio file");
+
+  const { data: file, error: downloadError } = await supabaseAdmin.storage
+    .from(AUDIO_BUCKET)
+    .download(audioPath);
+  if (downloadError || !file) throw new Error(downloadError?.message ?? "Audio download failed");
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const filename = audioPath.split("/").pop() ?? "recording.mp3";
+
+  try {
+    const stt = recording.transcription_text
+      ? { status: "completed" as const, transcript: recording.transcription_text, provider: recording.stt_provider, model: recording.stt_model, language: recording.stt_language, fallbackUsed: recording.stt_fallback_used, errorCode: null, errorMessage: null, requestId: recording.stt_request_id, durationMs: recording.stt_duration_ms }
+      : await transcribeCall(bytes, filename);
+    const provider = {
+      stt_provider: stt.provider,
+      stt_model: stt.model,
+      stt_language: stt.language,
+      stt_fallback_used: stt.fallbackUsed,
+      stt_error_code: stt.errorCode,
+      stt_error_message: stt.errorMessage,
+      stt_request_id: stt.requestId,
+      stt_duration_ms: stt.durationMs,
+    };
+
+    if (stt.status === "failed" || !stt.transcript) {
+      await supabaseAdmin
+        .from("call_recordings")
+        .update({
+          ...provider,
+          stt_status: "failed",
+          // Transcription failure is not an audio upload failure.
+        })
+        .eq("id", recordingId);
+      if (stt.status === "failed") throw new Error(stt.errorMessage ?? "Transcription failed");
+      return "empty";
+    }
+
+    const transcript = stt.transcript;
+    if (!recording.transcription_text) await logAiUsage({
+      category: "transcription",
+      model: stt.model ?? stt.provider,
+      actorProfileId: recording.agent_id,
+      detail: recordingId,
+    });
+    // Persist the transcript before AI so an AI-only failure does not re-bill STT.
+    await supabaseAdmin.from("call_recordings").update({ ...provider, stt_status: "completed", transcription_text: transcript, transcribed_at: recording.transcribed_at ?? new Date().toISOString() }).eq("id", recordingId);
+    const analysis = await analyzeTranscript(transcript, recording.duration_seconds);
+    await logAiUsage({
+      category: "analysis",
+      model: await currentAiModelLabel(),
+      actorProfileId: recording.agent_id,
+      detail: recordingId,
+    });
+
+    await supabaseAdmin
+      .from("call_recordings")
+      .update({
+        ...provider,
+        stt_status: "completed",
+        transcribed_at: new Date().toISOString(),
+
+        transcription_text: analysis.timestamped_transcript || transcript,
+        ai_summary: analysis.summary_bullets.map((b) => `• ${b}`).join("\n"),
+        sentiment: analysis.sentiment,
+        customer_objections: analysis.objections,
+        deal_stage: analysis.deal_stage,
+        ai_intent: analysis.intent,
+        ai_lead_category: analysis.lead_category,
+        ai_next_action: analysis.next_action,
+        ai_temperature: analysis.suggested_temperature,
+        ai_grade: analysis.suggested_grade,
+        // Analysis completion and a client two-sided flag do not verify stored audio.
+        sync_status: recording.sync_status,
+      })
+      .eq("id", recordingId);
+    return "done";
+  } catch (err) {
+    await supabaseAdmin
+      .from("call_recordings")
+      .update({ analysis_error: err instanceof Error ? err.message.slice(0, 500) : "analysis failed" })
+
+      .eq("id", recordingId);
+    throw err;
+  }
+}
+
+/** Stores an uploaded call, bumps the lead, and returns the new recording id. */
+const MAX_RECORDING_BYTES = 24 * 1024 * 1024;
+const AUDIO_EXTENSIONS = new Set(["m4a", "mp4", "3gp", "aac", "mp3", "wav", "ogg", "opus", "amr", "webm"]);
+
+/** Rejects oversized uploads and anything whose bytes are not a known audio container. */
+export function assertAudioUpload(base64: string, ext: string): Uint8Array {
+  const extension = ext.toLowerCase().replace(/^\./, "");
+  if (!AUDIO_EXTENSIONS.has(extension)) throw new Error("Unsupported audio file type");
+  if (base64.length > Math.ceil((MAX_RECORDING_BYTES * 4) / 3) + 8) {
+    throw new Error("Recording is larger than 24 MB");
+  }
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  if (bytes.byteLength > MAX_RECORDING_BYTES) throw new Error("Recording is larger than 24 MB");
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
+  const isAudio =
+    ascii(4, 8) === "ftyp" || // m4a / mp4 / 3gp
+    ascii(0, 3) === "ID3" ||
+    (bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0) || // mp3 / aac frame sync
+    (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE") ||
+    ascii(0, 4) === "OggS" ||
+    ascii(0, 5) === "#!AMR" ||
+    (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3); // webm
+  if (!isAudio) throw new Error("The uploaded file is not a recognised audio recording");
+  return bytes;
+}
+
+export async function ingestRecording(input: {
+  leadId: string;
+  agentId: string | null;
+  audioBase64: string;
+  fileExtension: string;
+  durationSeconds: number;
+  direction: "outgoing" | "incoming_callback";
+  isTwoSided: boolean;
+  clientUploadId?: string | null;
+  callUid?: string | null;
+  expectedChecksum?: string | null;
+  recorderSource?: string | null;
+  deviceId?: string | null;
+  callSource?: string | null;
+  callStartedAt?: string | null;
+}): Promise<string> {
+  const { data: lead, error: leadError } = await supabaseAdmin
+    .from("leads")
+    .select("*")
+    .eq("id", input.leadId)
+    .single();
+  if (leadError || !lead) throw new Error(leadError?.message ?? "Lead not found");
+
+  const bytes = assertAudioUpload(input.audioBase64, input.fileExtension);
+  const agentId = input.agentId ?? lead.assigned_to;
+  const fileName = `${crypto.randomUUID()}.${input.fileExtension.toLowerCase().replace(/^\./, "")}`;
+  // agent/lead/file keeps every object inside an ownership-shaped prefix.
+  const path = `uploads/${agentId ?? "unassigned"}/${input.leadId}/${fileName}`;
+  const checksum = await audioChecksum(bytes);
+  if (input.expectedChecksum && input.expectedChecksum !== checksum) throw new Error("AUDIO_CHECKSUM_CONFLICT");
+  const key = input.callUid ?? input.clientUploadId;
+  const existingResult = key ? await supabaseAdmin.from("call_recordings")
+    .select("id, agent_id, lead_id, storage_path, audio_url, checksum, upload_status, call_status, started_at, finished_at, duration_seconds")
+    .eq(input.callUid ? "external_call_id" : "client_upload_id", key).maybeSingle() : { data: null, error: null };
+  if (existingResult.error) throw new Error(existingResult.error.message);
+  const existing = existingResult.data;
+  if (existing) {
+    assertAudioIdentity(existing, agentId, input.leadId, checksum);
+    if (audioStored(existing)) return existing.id;
+  }
+  // Identical content is reusable only within the same owned call, never across calls.
+  if (!existing && input.clientUploadId) {
+    const replay = await supabaseAdmin.from("call_recordings")
+      .select("id, agent_id, lead_id, storage_path, audio_url, checksum, upload_status, call_status, started_at, finished_at, duration_seconds")
+      .eq("client_upload_id", input.clientUploadId).maybeSingle();
+    if (replay.error) throw new Error(replay.error.message);
+    if (replay.data) {
+      assertAudioIdentity(replay.data, agentId, input.leadId, checksum);
+      if (audioStored(replay.data)) return replay.data.id;
+    }
+  }
+
+  if (!existing && agentId) {
+    const content = await supabaseAdmin.from("call_recordings").select("id, external_call_id")
+      .eq("agent_id", agentId).eq("lead_id", input.leadId).eq("checksum", checksum).limit(1).maybeSingle();
+    if (content.error) throw new Error(content.error.message);
+    if (content.data) throw new Error("AUDIO_CONTENT_ALREADY_LINKED");
+  }
+
+  const { error: uploadError } = await supabaseAdmin.storage
+    .from(AUDIO_BUCKET)
+    .upload(path, bytes, { contentType: mimeFor(input.fileExtension) });
+  if (uploadError) throw new Error(uploadError.message);
+
+  const recordingValues = {
+      lead_id: input.leadId,
+      agent_id: agentId,
+      phone_number: lead.phone_number,
+      call_direction: input.direction,
+      duration_seconds: existing?.duration_seconds ?? input.durationSeconds,
+      audio_url: path,
+      is_two_sided: input.isTwoSided,
+      sync_status: "uploaded" as const,
+      client_upload_id: input.clientUploadId ?? null,
+      recorder_source: input.recorderSource ?? null,
+      device_id: input.deviceId ?? null,
+      analysis_status: "pending",
+      call_source: input.callSource ?? "android_sim",
+      call_status: existing?.call_status ?? "unknown",
+      external_call_id: input.callUid ?? input.clientUploadId ?? null,
+      started_at: existing?.started_at ?? input.callStartedAt ?? null,
+      finished_at: existing?.finished_at ?? null,
+      recording_status: "available",
+      upload_status: "uploaded",
+      storage_bucket: AUDIO_BUCKET,
+      storage_path: path,
+      file_name: fileName,
+      mime_type: mimeFor(input.fileExtension),
+      file_size_bytes: bytes.byteLength,
+      checksum,
+    };
+  const write = existing
+    ? supabaseAdmin.from("call_recordings").update(recordingValues).eq("id", existing.id).is("storage_path", null).is("audio_url", null)
+    : supabaseAdmin.from("call_recordings").insert(recordingValues);
+  const { data: inserted, error: insertError } = await write.select("id").single();
+  if (insertError || !inserted) {
+    if (insertError?.code === "23505" && key) {
+      const raced = await supabaseAdmin.from("call_recordings")
+        .select("id, agent_id, lead_id, storage_path, audio_url, checksum, upload_status, call_status, started_at, finished_at, duration_seconds")
+        .eq(input.callUid ? "external_call_id" : "client_upload_id", key).maybeSingle();
+      if (raced.data) {
+        assertAudioIdentity(raced.data, agentId, input.leadId, checksum);
+        if (audioStored(raced.data)) return raced.data.id;
+      }
+    }
+    throw new Error(insertError?.message ?? "Could not save recording");
+  }
+
+  // Uploading/retrying an audio file is not a new dial or a lead outcome.
+  // Lifecycle and submitted reports remain the sole evidence for those facts.
+  // Retry-safe job rows: upload done, transcription + AI queued.
+  const { queueCallJobs } = await import("@/lib/call-jobs.server");
+  await queueCallJobs(inserted.id, true);
+
+  return inserted.id;
+}
+
+function mimeFor(ext: string): string {
+  switch (ext.toLowerCase()) {
+    case "wav":
+      return "audio/wav";
+    case "m4a":
+      return "audio/mp4";
+    case "ogg":
+      return "audio/ogg";
+    default:
+      return "audio/mpeg";
+  }
+}
+
+async function currentAiModelLabel(): Promise<string> {
+  const { getAiModelChoice } = await import("@/lib/ai-model.server");
+  const { resolveAiProvider } = await import("@/lib/ai-providers");
+  return resolveAiProvider(await getAiModelChoice()).model;
+}
